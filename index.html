@@ -748,6 +748,37 @@ footer{text-align:center;padding:25px 15px;font-size:13px}
 }
 </style>
 
+
+<!-- Baba Design PWA -->
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="application-name" content="Baba Design">
+<meta name="apple-mobile-web-app-title" content="Baba Design">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+
+<style id="baba-pwa-install-style">
+#bd-pwa-prompt{position:fixed;inset:0;z-index:100200;display:none;align-items:flex-end;justify-content:center;padding:18px;background:rgba(2,10,20,.62);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+#bd-pwa-prompt.bd-show{display:flex;animation:bdPwaFade .25s ease both}
+#bd-pwa-prompt .bd-pwa-card{position:relative;width:min(440px,100%);padding:25px;border:1px solid rgba(18,214,245,.25);border-radius:25px;background:linear-gradient(150deg,#102d3b,#07111f 78%);color:#f5fbff;box-shadow:0 28px 90px rgba(0,0,0,.4);animation:bdPwaUp .35s cubic-bezier(.2,.8,.2,1) both}
+#bd-pwa-prompt .bd-pwa-close{position:absolute;right:13px;top:13px;width:34px;height:34px;border:1px solid rgba(255,255,255,.15);border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:21px;cursor:pointer}
+#bd-pwa-prompt .bd-pwa-brand{display:flex;align-items:center;gap:13px;margin-bottom:18px;padding-right:25px}
+#bd-pwa-prompt .bd-pwa-brand img{width:66px;height:66px;object-fit:cover;border-radius:17px;border:1px solid rgba(18,214,245,.3)}
+#bd-pwa-prompt h2{font:800 22px 'Manrope',sans-serif;margin:0 0 6px;color:#fff}
+#bd-pwa-prompt p{font:400 14px/1.65 'Manrope',sans-serif;color:#b9cad7;margin:0 0 19px}
+#bd-pwa-prompt .bd-pwa-install{width:100%;padding:14px 18px;border:0;border-radius:13px;background:linear-gradient(100deg,#12d6f5,#63c6ff);color:#061827;font:800 14px 'Manrope',sans-serif;cursor:pointer}
+#bd-pwa-prompt .bd-pwa-later{display:block;width:100%;margin-top:9px;padding:11px;border:0;background:transparent;color:#b9cad7;font:700 13px 'Manrope',sans-serif;cursor:pointer}
+#bd-pwa-prompt .bd-pwa-help{display:none;margin-top:13px;padding:12px;border-radius:12px;background:rgba(255,255,255,.07);color:#dcebf4;font:12px/1.6 'Manrope',sans-serif}
+#bd-pwa-prompt .bd-pwa-help.bd-visible{display:block}
+@keyframes bdPwaFade{from{opacity:0}to{opacity:1}}
+@keyframes bdPwaUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@media(min-width:650px){#bd-pwa-prompt{align-items:center}}
+@media(prefers-reduced-motion:reduce){#bd-pwa-prompt,#bd-pwa-prompt .bd-pwa-card{animation:none}}
+</style>
+
 </head>
 
 <body>
@@ -5018,5 +5049,62 @@ button>.bd-ic:only-child,.web-package-icon .bd-ic{margin:0}
 })();
 
 </script>
+
+<!-- Baba Design: proposition d'installation PWA -->
+<div id="bd-pwa-prompt" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="bd-pwa-title">
+  <div class="bd-pwa-card">
+    <button class="bd-pwa-close" type="button" aria-label="Fermer">×</button>
+    <div class="bd-pwa-brand">
+      <img src="/icons/icon-192.png" alt="Logo Baba Design">
+      <div><h2 id="bd-pwa-title">Installez Baba Design</h2><span style="font:700 11px 'Manrope',sans-serif;color:#12d6f5;letter-spacing:.12em">VOTRE ESPACE, PARTOUT</span></div>
+    </div>
+    <p>Accédez plus rapidement à Baba Design depuis votre écran d’accueil et profitez d’une expérience proche d’une application.</p>
+    <button class="bd-pwa-install" id="bd-pwa-install-btn" type="button">Installer Baba Design</button>
+    <div class="bd-pwa-help" id="bd-pwa-help"></div>
+    <button class="bd-pwa-later" id="bd-pwa-later" type="button">Plus tard</button>
+  </div>
+</div>
+<script id="baba-pwa-runtime">
+(() => {
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/service-worker.js').catch(err => console.warn('Baba Design PWA: service worker non enregistré', err));
+    });
+  }
+  const prompt = document.getElementById('bd-pwa-prompt');
+  if (!prompt) return;
+  const installBtn = document.getElementById('bd-pwa-install-btn');
+  const laterBtn = document.getElementById('bd-pwa-later');
+  const closeBtn = prompt.querySelector('.bd-pwa-close');
+  const help = document.getElementById('bd-pwa-help');
+  let installEvent = null;
+  const standalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const dismissedRecently = () => { try { return Number(localStorage.getItem('bdPwaDismissedUntil') || 0) > Date.now(); } catch (_) { return false; } };
+  const show = () => { if (standalone() || dismissedRecently()) return; prompt.classList.add('bd-show'); prompt.setAttribute('aria-hidden','false'); };
+  const hide = (remember=true) => { prompt.classList.remove('bd-show'); prompt.setAttribute('aria-hidden','true'); if (remember) { try { localStorage.setItem('bdPwaDismissedUntil', String(Date.now()+7*24*60*60*1000)); } catch (_) {} } };
+  window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installEvent = event; });
+  window.addEventListener('appinstalled', () => { installEvent = null; hide(false); });
+  window.addEventListener('load', () => { setTimeout(show, 1100); });
+  installBtn.addEventListener('click', async () => {
+    if (installEvent) {
+      installEvent.prompt();
+      try { const choice = await installEvent.userChoice; if (choice && choice.outcome === 'accepted') hide(false); else hide(true); } catch (_) { hide(true); }
+      installEvent = null;
+      return;
+    }
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    help.textContent = isIOS
+      ? 'Sur iPhone ou iPad : touchez le bouton Partager dans Safari, puis « Sur l’écran d’accueil » et confirmez.'
+      : 'Si l’option est disponible, ouvrez le menu de votre navigateur puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ». Vérifiez que vous utilisez Chrome ou un navigateur compatible.';
+    help.classList.add('bd-visible');
+    installBtn.textContent = 'Compris';
+    installBtn.onclick = () => hide(true);
+  });
+  laterBtn.addEventListener('click', () => hide(true));
+  closeBtn.addEventListener('click', () => hide(true));
+  prompt.addEventListener('click', event => { if (event.target === prompt) hide(true); });
+})();
+</script>
+
 </body>
 </html>
