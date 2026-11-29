@@ -605,11 +605,11 @@ async function afficherEspaceEleve(student){
 
 
     <nav class="dashboard-nav" aria-label="Navigation élève">
-      <a href="#student" class="active"><span class="nav-icon">▦</span><span>Accueil</span></a>
-      <a href="#coursesContainer"><span class="nav-icon">▤</span><span>Cours</span></a>
-      <a href="#assignmentsContainer"><span class="nav-icon">▤</span><span>Devoirs</span></a>
-      <a href="#certificatesContainer"><span class="nav-icon">⇩</span><span>Certificats</span></a>
-      <a href="#messageContainer"><span class="nav-icon">•••</span><span>Plus</span></a>
+      <a href="#student" class="active"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span>Accueil</span></a>
+      <a href="#coursesContainer"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5v13"/></svg></span><span>Cours</span></a>
+      <a href="#assignmentsContainer"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg></span><span>Devoirs</span></a>
+      <a href="#certificatesContainer"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="m9 13-1.5 8 4.5-2.5 4.5 2.5L15 13"/></svg></span><span>Certificats</span></a>
+      <a href="#messageContainer"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></span><span>Plus</span></a>
     </nav>
 
     <div class="dashboard-grid" aria-label="Résumé de votre parcours">
@@ -708,13 +708,13 @@ async function afficherCours(courses){
             : rawMediaUrl;
         const isDirectVideo = /\.(mp4|webm|ogg|mov|m4v)(?:$|[?#])/i.test(mediaUrl);
         const isPdf = mediaType === 'pdf' || mediaType === 'document' || mediaType === 'file' || /\.pdf(?:$|[?#])/i.test(mediaUrl);
-        if(lesson.is_student_locked || lesson.is_locked || !mediaUrl) return `<article class="course-lesson lesson-locked"><div class="locked-icon" aria-hidden="true">🔒</div><h4>${escapeHtml(lesson.title)} <span class="lock-label">COURS VERROUILLÉ</span></h4><p>${escapeHtml(lesson.description||'')}</p><div class="locked-notice">Cette leçon est visible, mais l’accès a été verrouillé par l’administration.</div></article>`;
+        if(lesson.is_student_locked || lesson.is_locked || !mediaUrl) return `<article class="course-lesson lesson-locked"><div class="locked-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><h4>${escapeHtml(lesson.title)} <span class="lock-label">COURS VERROUILLÉ</span></h4><p>${escapeHtml(lesson.description||'')}</p><div class="locked-notice">Cette leçon est visible, mais l’accès a été verrouillé par l’administration.</div></article>`;
         if(isPdf) return `<article class="course-lesson document-lesson"><div class="document-icon" aria-hidden="true">PDF</div><h4>${escapeHtml(lesson.title)}</h4><p>${escapeHtml(lesson.description||'Document de formation au format PDF.')}</p><div class="document-actions"><a class="document-open" href="${escapeHtml(mediaUrl)}" target="_blank" rel="noopener">Ouvrir le PDF</a><button type="button" class="download-file" data-download-url="${escapeHtml(mediaUrl)}" data-download-name="${escapeHtml(safeFileName(lesson.title||'document'))}.pdf">Télécharger le document PDF</button></div><p class="upload-note">Sur iPhone/iPad, si le PDF s’ouvre dans l’aperçu, utilisez Partager puis « Enregistrer dans Fichiers ».</p></article>`;
         if(mediaType === 'photo') return `<article class="course-lesson"><h4>${escapeHtml(lesson.title)}</h4><p>${escapeHtml(lesson.description||'')}</p><img class="course-photo" src="${escapeHtml(mediaUrl)}" alt="${escapeHtml(lesson.title)}"><button type="button" class="download-photo" data-download-url="${escapeHtml(mediaUrl)}" data-download-name="${escapeHtml((lesson.title||'photo').replace(/[^a-z0-9_-]/gi,'_'))}.${/\.png(?:$|[?#])/i.test(mediaUrl)?'png':/\.webp(?:$|[?#])/i.test(mediaUrl)?'webp':/\.gif(?:$|[?#])/i.test(mediaUrl)?'gif':'jpg'}">Télécharger la photo</button></article>`;
         const videoPlayer = isDirectVideo
           ? `<video controls playsinline webkit-playsinline preload="metadata" aria-label="${escapeHtml(lesson.title)}"><source src="${escapeHtml(mediaUrl)}">Votre navigateur ne peut pas lire cette vidéo.</video>`
           : `<iframe src="${escapeHtml(mediaUrl)}" title="${escapeHtml(lesson.title)}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-        return `<article class="course-lesson${doneSet.has(String(lesson.id))?' is-done':''}" data-lid="${escapeHtml(lesson.id)}" data-course="${escapeHtml(course.slug)}"><h4>▶ ${escapeHtml(lesson.title)}</h4><p>${escapeHtml(lesson.description||'')}</p><div class="video-frame">${videoPlayer}${isDirectVideo ? '<button type="button" class="video-expand" aria-label="Agrandir la vidéo" title="Agrandir la vidéo">⛶</button>' : ''}</div><button type="button" class="lesson-done-btn">${doneSet.has(String(lesson.id))?'✓ Cours terminé':'Marquer comme terminé'}</button></article>`;
+        return `<article class="course-lesson${doneSet.has(String(lesson.id))?' is-done':''}" data-lid="${escapeHtml(lesson.id)}" data-course="${escapeHtml(course.slug)}"><h4><span class="lt-ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/></svg></span>${escapeHtml(lesson.title)}</h4><p>${escapeHtml(lesson.description||'')}</p><div class="video-frame">${videoPlayer}<button type="button" class="video-expand" aria-label="Agrandir la vidéo" title="Agrandir la vidéo"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ve-t">Agrandir</span></button></div><button type="button" class="lesson-done-btn">${doneSet.has(String(lesson.id))?'Cours terminé':'Marquer comme terminé'}</button></article>`;
       }).join('') : '<p class="hint">Aucune leçon publiée pour le moment.</p>';
     const vids=lessons.filter(l=>l.content_type!=='photo'&&!(l.is_student_locked||l.is_locked||!l.media_url)),dn=vids.filter(l=>doneSet.has(String(l.id))).length,pc=vids.length?Math.round(dn*100/vids.length):0;
     return `<div class="course"><h3>${escapeHtml(course.nom||'Formation')}</h3><div class="pg"><div class="pg-bar"><i style="width:${pc}%"></i></div><div class="pg-txt">Progression : ${dn}/${vids.length} cours terminés · ${pc}%</div></div><p>Votre formation et ses leçons sont disponibles ci-dessous.</p><div class="course-lessons"><h4>Leçons de la formation</h4>${lessonHtml}</div></div>`;
@@ -1390,8 +1390,71 @@ footer{color:#aab9cb;font-size:13.5px}footer a{color:var(--cy)!important}
 <script>window.__akStart=function(o){if(!window.AKCHAT){alert("Le fichier akademi-chat.js est introuvable : mettez-le dans le même dossier que cette page.");return}try{AKCHAT.start(o)}catch(e){console.error(e);alert("Chat : "+e.message)}};</script><script src="akademi-chat.js"></script><script>
 document.addEventListener('click',async e=>{const b=e.target.closest('.lesson-done-btn');if(!b)return;const a=b.closest('.course-lesson'),done=!a.classList.contains('is-done'),code=String(window.currentStudent?.code||window.currentStudent?.student_code||'');
  b.disabled=true;const {data}=await supabaseClient.rpc('student_set_lesson_done',{p_code:code,p_course_slug:a.dataset.course,p_lesson_id:a.dataset.lid,p_done:done});b.disabled=false;if(!data?.ok)return alert('Impossible d’enregistrer pour le moment.');
- a.classList.toggle('is-done',done);b.textContent=done?'✓ Cours terminé':'Marquer comme terminé';
+ a.classList.toggle('is-done',done);b.textContent=done?'Cours terminé':'Marquer comme terminé';
  const c=a.closest('.course'),all=c.querySelectorAll('.course-lesson[data-lid]'),dn=c.querySelectorAll('.course-lesson.is-done').length,p=all.length?Math.round(dn*100/all.length):0;
  c.querySelector('.pg-bar i').style.width=p+'%';c.querySelector('.pg-txt').textContent='Progression : '+dn+'/'+all.length+' cours terminés · '+p+'%'});
-</script><link rel="stylesheet" href="baba-pro.css"><script src="baba-pro.js"></script></body>
+</script><link rel="stylesheet" href="baba-pro.css"><style id="ak-dash">:root{--ak-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E");--ak-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E")}
+html body #student{animation:none!important;transform:none!important;overflow:visible!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+html body #student .head{padding:clamp(22px,4vw,40px);border-radius:28px;margin-bottom:6px}
+html body #student .dashboard-grid{gap:14px;margin:18px 0 8px}
+html body #student .stat-card{border-radius:22px;padding:20px 22px}
+html body #student .stat-value{font-size:clamp(28px,4vw,38px)}
+html body #student .section-title{margin:38px 0 14px;font-size:clamp(20px,2.6vw,26px)}
+html body #student .section-icon{background:var(--navy);color:var(--cy);border-radius:12px}
+html body #student .section-icon svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* navigation : phone/tablette = barre en bas */
+html body #student .dashboard-nav{position:fixed;z-index:1000;left:0;right:0;bottom:0;top:auto;transform:none;width:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:8px 8px max(8px,env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:0;border-top:1px solid var(--line);box-shadow:0 -10px 30px -18px rgba(7,17,31,.35)}
+html body #student .dashboard-nav a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;font-size:11px;font-weight:700;color:#5b6b7d;border-radius:14px}
+html body #student .dashboard-nav a .nav-icon{display:block;font-size:0;line-height:0}
+html body #student .dashboard-nav a .nav-icon svg{width:23px;height:23px}
+html body #student .dashboard-nav a.active{background:var(--navy);color:#fff}
+html body #student .dashboard-nav a.active .nav-icon{color:var(--cy)}
+body:has(#student:not(.hidden)){padding-bottom:96px}
+@media(min-width:1024px){
+ body:has(#student:not(.hidden)){padding-left:260px;padding-bottom:0}
+ html body #student .dashboard-nav{right:auto;top:0;width:260px;display:flex;flex-direction:column;gap:6px;padding:96px 14px 20px;border-radius:0;border-top:0;border-right:1px solid var(--line);background:#fff;box-shadow:none}
+ html body #student .dashboard-nav:before{content:"AKADEMI DIZAY";position:absolute;top:34px;left:26px;font-weight:800;font-size:17px;letter-spacing:.04em;color:var(--navy)}
+ html body #student .dashboard-nav a{flex-direction:row;justify-content:flex-start;gap:14px;padding:13px 16px;font-size:15px}
+}
+/* formations & leçons */
+html body #coursesContainer.grid{grid-template-columns:1fr}
+html body #student .course{padding:clamp(18px,3vw,30px);border-radius:26px}
+html body #student .course:hover,html body #student .stat-card:hover{transform:none}
+html body #student .course h3{font-size:clamp(21px,3vw,28px)}
+.pg-bar{height:9px;background:#e3eaf2;border-radius:99px;overflow:hidden}
+.pg-bar i{display:block;height:100%;background:var(--grad);border-radius:99px}
+.pg-txt{margin-top:8px;font-size:13px;font-weight:600;color:var(--muted)}
+html body #student .course-lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:16px;align-items:start}
+html body #student .course-lessons>h4,html body #student .course-lessons>.hint{grid-column:1/-1}
+html body #student .course-lesson{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--sh);margin:0}
+html body #student .course-lesson h4{display:flex;align-items:center;gap:10px;font-size:16px;margin:0 0 6px}
+.lt-ic{display:inline-flex;flex-shrink:0;color:var(--cy-d)}.lt-ic svg{width:24px;height:24px}
+.locked-icon svg{width:26px;height:26px}
+html body #student .course-lesson.is-done{border-color:#9bdcb4}
+html body #student .course-lesson.is-done .lt-ic{color:#16a34a}
+html body #student .lesson-done-btn{width:100%;margin-top:4px;background:#fff;color:var(--ink);border:1.5px solid #cfd9e6;-webkit-text-fill-color:currentColor}
+html body #student .course-lesson.is-done .lesson-done-btn{background:#e7f8ed;border-color:#9bdcb4;color:#16743b}
+html body #student .course-lesson.is-done .lesson-done-btn:before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:var(--ak-check) center/contain no-repeat;mask:var(--ak-check) center/contain no-repeat}
+/* petite flèche animée (pas de barre) */
+html body #student .links a:after,html body #student .document-open:after{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:var(--ak-arrow) center/contain no-repeat;mask:var(--ak-arrow) center/contain no-repeat;animation:akNudge 1.4s ease-in-out infinite}
+@keyframes akNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+/* bouton agrandir la vidéo */
+html body #coursesContainer .video-frame .video-expand{z-index:30;top:10px!important;left:10px!important;right:auto!important;width:auto!important;height:40px!important;min-height:40px!important;padding:0 14px 0 11px!important;gap:8px;border-radius:999px!important;font-size:13px!important;font-weight:700;display:flex;align-items:center;background:rgba(7,17,31,.82)!important;color:#fff!important;-webkit-text-fill-color:#fff;border:1px solid rgba(255,255,255,.35)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html body #coursesContainer .video-expand svg{width:19px;height:19px;flex-shrink:0}
+html body #coursesContainer .video-frame.ak-fs{position:fixed!important;inset:0!important;z-index:99999!important;width:100vw!important;height:100dvh!important;max-width:none!important;aspect-ratio:auto!important;border-radius:0!important;margin:0!important}
+html.ak-lock,html.ak-lock body{overflow:hidden}
+@media(max-width:480px){html body #coursesContainer .video-frame .video-expand{height:38px!important;padding:0 12px 0 9px!important}}
+@media(prefers-reduced-motion:reduce){html body #student .links a:after,html body #student .document-open:after{animation:none}}
+</style><script>(function(){
+function sync(){document.querySelectorAll('.video-frame').forEach(function(f){var on=f.classList.contains('ak-fs')||document.fullscreenElement===f||document.webkitFullscreenElement===f,t=f.querySelector('.ve-t');if(t)t.textContent=on?'Réduire':'Agrandir'})}
+function leave(f){f.classList.remove('ak-fs');document.documentElement.classList.remove('ak-lock');sync()}
+document.addEventListener('click',function(e){var b=e.target.closest('.video-expand');if(!b)return;var f=b.closest('.video-frame');if(!f)return;
+ if(f.classList.contains('ak-fs')){e.stopImmediatePropagation();leave(f);return}
+ var v=f.querySelector('video');
+ if((v&&v.webkitEnterFullscreen)||f.requestFullscreen||f.webkitRequestFullscreen){setTimeout(sync,350);return}
+ e.stopImmediatePropagation();f.classList.add('ak-fs');document.documentElement.classList.add('ak-lock');sync()},true);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){var f=document.querySelector('.video-frame.ak-fs');if(f)leave(f)}});
+['fullscreenchange','webkitfullscreenchange'].forEach(function(n){document.addEventListener(n,sync)});
+})();
+</script><script src="baba-pro.js"></script></body>
 </html>
